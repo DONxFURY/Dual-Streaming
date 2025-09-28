@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualStream Nexus - Premium Twitch Experience</title>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg-dark: #070a12;
+      --bg-light: #111827;
+      --panel: #0f1720;
+      --panel-light: #1a2435;
+      --accent: #7c5cff;
+      --accent-light: #8f76ff;
+      --accent-dark: #6a4ce0;
+      --accent-secondary: #00e0ff;
+      --accent-secondary-light: #4deeff;
+      --text: #ffffff;
+      --text-muted: rgba(255,255,255,0.7);
+      --text-dim: rgba(255,255,255,0.5);
+      --glass: rgba(255,255,255,0.03);
+      --glass-light: rgba(255,255,255,0.05);
+      --glass-dark: rgba(255,255,255,0.01);
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+      --shadow-light: 0 5px 15px rgba(124,92,255,0.15);
+      --radius: 16px;
+      --radius-lg: 24px;
+      --radius-sm: 10px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      background: 
+        radial-gradient(circle at 10% 10%, rgba(124,92,255,0.15), transparent 30%),
+        radial-gradient(circle at 90% 90%, rgba(0,200,255,0.08), transparent 30%),
+        radial-gradient(circle at 50% 50%, rgba(124,92,255,0.05), transparent 50%),
+        linear-gradient(135deg, var(--bg-dark), var(--bg));
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Particle Background */
+    #particles-js {
+      position: fixed;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    /* Loading Screen */
+    .intro-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      backdrop-filter: blur(12px);
+      background: rgba(11, 15, 23, 0.85);
+    }
+
+    .intro {
+      padding: 50px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(145deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      box-shadow: 
+        var(--shadow),
+        0 0 0 1px rgba(255,255,255,0.05);
+      text-align: center;
+      animation: fadeInUp 1s ease forwards;
+      max-width: 500px;
+      width: 90%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .intro::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+    }
+
+    .logo {
+      width: 140px;
+      height: 140px;
+      margin: 0 auto 25px;
+      border-radius: 24px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      display: grid;
+      place-content: center;
+      font-weight: 800;
+      font-size: 32px;
+      color: var(--bg-dark);
+      box-shadow: 
+        0 8px 30px rgba(124,92,255,0.2),
+        0 0 0 10px rgba(124,92,255,0.1);
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+      transform: rotate(45deg);
+      animation: shine 3s infinite;
+    }
+
+    .logo:hover {
+      transform: scale(1.05);
+    }
+
+    .intro h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 15px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .intro p {
+      color: var(--text-muted);
+      font-size: 16px;
+      margin-bottom: 30px;
+    }
+
+    .progress-wrap {
+      height: 12px;
+      background: var(--glass);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 20px;
+      position: relative;
+    }
+
+    .progress {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--accent-secondary));
+      transition: width 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      animation: loadingShine 1.5s infinite;
+    }
+
+    /* Main App */
+    .app {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.6s ease;
+      padding: 30px;
+      max-width: 1600px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--glass);
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .app-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-secondary));
+      display: grid;
+      place-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--bg-dark);
+      box-shadow: var(--shadow-light);
+    }
+
+    .app-title h1 {
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--text), var(--text-muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    .nav-btn {
+      padding: 10px 20px;
+      background: var(--glass);
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-btn:hover {
+      background: var(--glass-light);
+      color: var(--text);
+      transform: translateY(-2px);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: white;
+      box-shadow: var(--shadow-light);
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 25px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .panel {
+      background: linear-gradient(145deg, var(--panel), var(--panel-light));
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      position: relative;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel:hover {
+      transform: translateY(-5px);
+      box-shadow: 
+        var(--shadow),
+        0 10px 30px rgba(124,92,255,0.15);
+    }
+
+    .panel-header {
+      padding: 20px;
+      background: var(--glass);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--glass-light);
+    }
+
+    .channel-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .channel-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 10px rgba(124,92,255,0.3);
+    }
+
+    .channel-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .channel-details h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .channel-details p {
+      color: var(--text-dim);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff3366;
+      margin-right: 5px;
+      animation: pulse 2s infinite;
+    }
+
+    .panel-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .action-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--glass);
+      border: none;
+      color: var(--text-muted);
+      display: grid;
+      place-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .action-btn:hover {
+      background: var(--glass-light);
+      color: var(--text);
+      transform: translateY(-2px);
+    }
+
+    .panel-content {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      min-height: 400px;
+    }
+
+    .panel img.preview {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      cursor: pointer;
+      transition: filter 0.3s;
+      min-height: 350px;
+    }
+
+    .panel img.preview:hover {
+      filter: brightness(1.2);
+    }
+
+    .panel iframe {
+      width: 100%;
+      height: 100%;
+      min-height: 400px;
+      display: none;
+      border: 0;
+    }
+
+    .embed-error {
+      display: none;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(11, 15, 23, 0.9);
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      z-index: 10;
+    }
+
+    .embed-error i {
+      font-size: 48px;
+      color: #ff3366;
+      margin-bottom: 15px;
+    }
+
+    .embed-error h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .embed-error p {
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      max-width: 300px;
+    }
+
+    .panel-overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 20px;
+      background: linear-gradient(transparent, rgba(11,15,23,0.8));
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 5;
+    }
+
+    .panel:hover .panel-overlay {
+      opacity: 1;
+    }
+
+    .stream-stats {
+      display: flex;
+      gap: 15px;
+    }
+
+    .stat {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--text);
+      font-size: 14px;
+      background: rgba(11,15,23,0.7);
+      padding: 5px 10px;
+      border-radius: 6px;
+      backdrop-filter: blur(5px);
+    }
+
+    .watch-btn {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 5px 15px rgba(124,92,255,0.3);
+    }
+
+    .watch-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124,92,255,0.4);
+    }
+
+    /* Footer */
+    .app-footer {
+      margin-top: 40px;
+      padding-top: 20px;
+      border-top: 1px solid var(--glass);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-dim);
+      font-size: 14px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+    }
+
+    .footer-links a {
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--text);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes loadingShine {
+      0% { left: -100%; }
+      100% { left: 100%; }
+    }
+
+    @keyframes shine {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(200%) translateY(200%) rotate(45deg); }
+    }
+
+    @keyframes pulse {
+      0% { opacity: 1; }
+      50% { opacity: 0.5; }
+      100% { opacity: 1; }
+    }
+
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .stage {
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .stage {
+        grid-template-columns: 1fr;
+      }
+      
+      .app-header {
+        flex-direction: column;
+        gap: 20px;
+        align-items: flex-start;
+      }
+      
+      .app-nav {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 20px;
+      }
+      
+      .panel-header {
+        flex-direction: column;
+        gap: 15px;
+        align-items: flex-start;
+      }
+      
+      .panel-actions {
+        align-self: flex-end;
+      }
+      
+      .app-nav {
+        flex-wrap: wrap;
+      }
+      
+      .nav-btn {
+        flex: 1;
+        justify-content: center;
+        min-width: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Particle Background -->
+  <div id="particles-js"></div>
+
+  <!-- Loading Screen -->
+  <div class="intro-wrap" id="intro">
+    <div class="intro">
+      <div class="logo">DS</div>
+      <h1>DualStream Nexus</h1>
+      <p>Initializing premium streaming experience...</p>
+      <div class="progress-wrap">
+        <div class="progress" id="progress"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main App -->
+  <main class="app" id="app">
+    <header class="app-header">
+      <div class="app-title">
+        <div class="app-logo">DS</div>
+        <h1>DualStream Nexus</h1>
+      </div>
+      <nav class="app-nav">
+        <button class="nav-btn active" data-tab="discover"><i class="fas fa-compass"></i> Discover</button>
+        <button class="nav-btn" data-tab="favorites"><i class="fas fa-heart"></i> Favorites</button>
+        <button class="nav-btn" data-tab="recent"><i class="fas fa-history"></i> Recent</button>
+        <button class="nav-btn" data-tab="settings"><i class="fas fa-cog"></i> Settings</button>
+      </nav>
+    </header>
+
+    <div class="stage">
+      <div class="panel" data-channel="donxfury">
+        <div class="panel-header">
+          <div class="channel-info">
+            <div class="channel-avatar">
+              <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/7ed5e0c6-19a7-4c6d-95c2-6e373bd5d5a7-profile_image-70x70.png" alt="DonxFury Avatar">
+            </div>
+            <div class="channel-details">
+              <h3>DonxFury</h3>
+              <p><span class="live-indicator"></span> Live • Gaming</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button class="action-btn" title="Share" onclick="shareStream('donxfury')"><i class="fas fa-share-alt"></i></button>
+            <button class="action-btn" title="Open in Twitch" onclick="openTwitch('donxfury')"><i class="fab fa-twitch"></i></button>
+          </div>
+        </div>
+        <div class="panel-content">
+          <img class="preview" src="https://static-cdn.jtvnw.net/previews-ttv/live_user_donxfury-320x180.jpg" alt="DonxFury Stream Preview">
+          <iframe src="" allowfullscreen></iframe>
+          <div class="embed-error" id="error-donxfury">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Stream Unavailable</h3>
+            <p>This stream cannot be embedded. Click "Watch on Twitch" to view it directly on Twitch.</p>
+            <button class="watch-btn" onclick="openTwitch('donxfury')">
+              <i class="fab fa-twitch"></i> Watch on Twitch
+            </button>
+          </div>
+          <div class="panel-overlay">
+            <div class="stream-stats">
+              <div class="stat"><i class="fas fa-eye"></i> <span class="view-count">3.2K</span></div>
+              <div class="stat"><i class="fas fa-comment"></i> <span class="comment-count">147</span></div>
+            </div>
+            <button class="watch-btn" data-channel="donxfury">
+              <i class="fas fa-play"></i> Watch Stream
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" data-channel="kaicenat">
+        <div class="panel-header">
+          <div class="channel-info">
+            <div class="channel-avatar">
+              <img src="https://static-cdn.jtvnw.net/jtv_user_pictures/4a6a8e33-4f09-4f9f-9e0e-6e9296b9a7f1-profile_image-70x70.png" alt="Kai Cenat Avatar">
+            </div>
+            <div class="channel-details">
+              <h3>Kai Cenat</h3>
+              <p><span class="live-indicator"></span> Live • Just Chatting</p>
+            </div>
+          </div>
+          <div class="panel-actions">
+            <button class="action-btn" title="Share" onclick="shareStream('kaicenat')"><i class="fas fa-share-alt"></i></button>
+            <button class="action-btn" title="Open in Twitch" onclick="openTwitch('kaicenat')"><i class="fab fa-twitch"></i></button>
+          </div>
+        </div>
+        <div class="panel-content">
+          <img class="preview" src="https://static-cdn.jtvnw.net/previews-ttv/live_user_kaicenat-320x180.jpg" alt="Kai Cenat Stream Preview">
+          <iframe src="" allowfullscreen></iframe>
+          <div class="embed-error" id="error-kaicenat">
+            <i class="fas fa-exclamation-triangle"></i>
+            <h3>Stream Unavailable</h3>
+            <p>This stream cannot be embedded. Click "Watch on Twitch" to view it directly on Twitch.</p>
+            <button class="watch-btn" onclick="openTwitch('kaicenat')">
+              <i class="fab fa-twitch"></i> Watch on Twitch
+            </button>
+          </div>
+          <div class="panel-overlay">
+            <div class="stream-stats">
+              <div class="stat"><i class="fas fa-eye"></i> <span class="view-count">5.7K</span></div>
+              <div class="stat"><i class="fas fa-comment"></i> <span class="comment-count">324</span></div>
+            </div>
+            <button class="watch-btn" data-channel="kaicenat">
+              <i class="fas fa-play"></i> Watch Stream
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer class="app-footer">
+      <div class="copyright">© 2023 DualStream Nexus. All rights reserved.</div>
+      <div class="footer-links">
+        <a href="#" onclick="showPage('terms')">Terms</a>
+        <a href="#" onclick="showPage('privacy')">Privacy</a>
+        <a href="#" onclick="showPage('help')">Help</a>
+        <a href="#" onclick="showPage('feedback')">Feedback</a>
+      </div>
+    </footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+  <script>
+    // Initialize particles background
+    document.addEventListener('DOMContentLoaded', function() {
+      particlesJS('particles-js', {
+        particles: {
+          number: { value: 80, density: { enable: true, value_area: 800 } },
+          color: { value: "#7c5cff" },
+          shape: { type: "circle" },
+          opacity: { value: 0.3, random: true },
+          size: { value: 3, random: true },
+          line_linked: {
+            enable: true,
+            distance: 150,
+            color: "#7c5cff",
+            opacity: 0.2,
+            width: 1
+          },
+          move: {
+            enable: true,
+            speed: 1,
+            direction: "none",
+            random: true,
+            out_mode: "out",
+            bounce: false
+          }
+        },
+        interactivity: {
+          detect_on: "canvas",
+          events: {
+            onhover: { enable: true, mode: "repulse" },
+            onclick: { enable: true, mode: "push" },
+            resize: true
+          }
+        },
+        retina_detect: true
+      });
+    });
+
+    // Loading animation
+    const intro = document.getElementById('intro');
+    const progress = document.getElementById('progress');
+    const app = document.getElementById('app');
+    
+    let width = 0;
+    const loader = setInterval(() => {
+      width += 10;
+      progress.style.width = width + '%';
+      
+      if (width >= 100) {
+        clearInterval(loader);
+        intro.style.opacity = 0;
+        setTimeout(() => {
+          intro.remove();
+          app.style.opacity = 1;
+          app.style.transform = 'none';
+        }, 600);
+      }
+    }, 150);
+
+    // Load stream function
+    function loadStream(img) {
+      const panel = img.closest('.panel');
+      const channel = panel.getAttribute('data-channel');
+      
+      // Hide the preview image
+      img.style.display = 'none';
+      
+      // Get the iframe and set its source
+      const frame = panel.querySelector('iframe');
+      const errorMessage = panel.querySelector('.embed-error');
+      
+      // Try to load the Twitch embed
+      try {
+        // For local development, we'll use a workaround
+        // In production, you would need to register your domain with Twitch
+        frame.src = `https://player.twitch.tv/?channel=${channel}&parent=localhost&parent=127.0.0.1&autoplay=true`;
+        frame.style.display = 'block';
+        
+        // Add error handling for the iframe
+        frame.onload = function() {
+          // If we get here, the iframe loaded successfully
+          errorMessage.style.display = 'none';
+        };
+        
+        frame.onerror = function() {
+          // If there's an error, show the error message
+          frame.style.display = 'none';
+          errorMessage.style.display = 'flex';
+        };
+        
+        // Set a timeout to show error if iframe doesn't load
+        setTimeout(function() {
+          if (frame.contentDocument && frame.contentDocument.title === '') {
+            frame.style.display = 'none';
+            errorMessage.style.display = 'flex';
+          }
+        }, 3000);
+        
+      } catch (error) {
+        // If there's an error, show the error message
+        frame.style.display = 'none';
+        errorMessage.style.display = 'flex';
+        console.error('Error loading Twitch embed:', error);
+      }
+      
+      // Update panel header to show "Watching" state
+      const channelDetails = panel.querySelector('.channel-details p');
+      channelDetails.innerHTML = '<span class="live-indicator"></span> Watching • Live';
+      
+      // Update the watch button to show "Stop Watching"
+      const watchBtn = panel.querySelector('.watch-btn');
+      watchBtn.innerHTML = '<i class="fas fa-stop"></i> Stop Watching';
+      watchBtn.onclick = function() { stopStream(this); };
+      
+      // Update stats with random values to simulate live updates
+      updateStats(panel);
+    }
+
+    // Stop stream function
+    function stopStream(btn) {
+      const panel = btn.closest('.panel');
+      const channel = panel.getAttribute('data-channel');
+      
+      // Get the iframe and hide it
+      const frame = panel.querySelector('iframe');
+      frame.src = '';
+      frame.style.display = 'none';
+      
+      // Hide error message if visible
+      const errorMessage = panel.querySelector('.embed-error');
+      errorMessage.style.display = 'none';
+      
+      // Show the preview image again
+      const preview = panel.querySelector('.preview');
+      preview.style.display = 'block';
+      
+      // Update panel header to show "Live" state
+      const channelDetails = panel.querySelector('.channel-details p');
+      channelDetails.innerHTML = '<span class="live-indicator"></span> Live • ' + (channel === 'donxfury' ? 'Gaming' : 'Just Chatting');
+      
+      // Update the watch button back to "Watch Stream"
+      btn.innerHTML = '<i class="fas fa-play"></i> Watch Stream';
+      btn.setAttribute('data-channel', channel);
+      btn.onclick = function() { loadStream(panel.querySelector('.preview')); };
+    }
+
+    // Update stream stats with random values
+    function updateStats(panel) {
+      const viewCount = panel.querySelector('.view-count');
+      const commentCount = panel.querySelector('.comment-count');
+      
+      // Generate random stats
+      const views = Math.floor(Math.random() * 2000) + 3000;
+      const comments = Math.floor(Math.random() * 200) + 100;
+      
+      viewCount.textContent = (views / 1000).toFixed(1) + 'K';
+      commentCount.textContent = comments;
+      
+      // Update stats every 10 seconds if stream is playing
+      if (panel.querySelector('iframe').style.display === 'block' || 
+          panel.querySelector('.embed-error').style.display === 'flex') {
+        setTimeout(() => updateStats(panel), 10000);
+      }
+    }
+
+    // Share stream function
+    function shareStream(channel) {
+      const url = `https://www.twitch.tv/${channel}`;
+      if (navigator.share) {
+        navigator.share({
+          title: `Watch ${channel} on Twitch`,
+          url: url
+        });
+      } else {
+        // Fallback for browsers that don't support Web Share API
+        navigator.clipboard.writeText(url).then(() => {
+          alert(`Link to ${channel}'s stream copied to clipboard!`);
+        });
+      }
+    }
+
+    // Open in Twitch function
+    function openTwitch(channel) {
+      window.open(`https://www.twitch.tv/${channel}`, '_blank');
+    }
+
+    // Show page function for footer links
+    function showPage(page) {
+      const messages = {
+        terms: "Terms of Service page would open here",
+        privacy: "Privacy Policy page would open here",
+        help: "Help & Support page would open here",
+        feedback: "Feedback form would open here"
+      };
+      alert(messages[page]);
+    }
+
+    // Add interactivity to navigation buttons
+    document.querySelectorAll('.nav-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+        this.classList.add('active');
+        
+        // Show a simple alert when switching tabs (in a real app, this would load different content)
+        const tabName = this.getAttribute('data-tab');
+        if (tabName !== 'discover') {
+          alert(`Loading ${tabName} content... (This is a demo - in a real app, this would load different streams)`);
+        }
+      });
+    });
+
+    // Make preview images clickable to load streams
+    document.querySelectorAll('.preview').forEach(preview => {
+      preview.addEventListener('click', function() {
+        loadStream(this);
+      });
+    });
+
+    // Make watch buttons clickable to load streams
+    document.querySelectorAll('.watch-btn').forEach(button => {
+      button.addEventListener('click', function() {
+        const panel = this.closest('.panel');
+        const preview = panel.querySelector('.preview');
+        loadStream(preview);
+      });
+    });
+
+    // Auto-refresh preview images every 30 seconds
+    setInterval(() => {
+      document.querySelectorAll('.preview').forEach(preview => {
+        if (preview.style.display !== 'none') {
+          // Add a cache-busting parameter to force refresh
+          const src = preview.src.split('?')[0];
+          preview.src = src + '?t=' + new Date().getTime();
+        }
+      });
+    }, 30000);
+  </script>
+</body>
+</html>
